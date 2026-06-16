@@ -24,7 +24,11 @@ ENV NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL=$NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
+# prisma generate runs inside the build script, then next build
 RUN pnpm build
+
+# Remove devDependencies — prisma CLI stays because it's in dependencies
+RUN pnpm prune --prod
 
 # ── runner ────────────────────────────────────────────────────────────────────
 FROM node:22-alpine AS runner
@@ -38,9 +42,19 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
+# Prisma schema + migrations needed by migrate deploy at startup
+COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
+
+# Full production node_modules (pnpm store with symlinks intact)
+# This ensures Prisma's native binary and CLI resolve correctly at runtime
+COPY --from=builder --chown=nextjs:nodejs /app/node_modules ./node_modules
+
+COPY --chown=nextjs:nodejs docker-entrypoint.sh ./
+RUN chmod +x docker-entrypoint.sh
+
 USER nextjs
 EXPOSE 3000
 ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
-CMD ["node", "server.js"]
+CMD ["./docker-entrypoint.sh"]

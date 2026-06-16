@@ -3,6 +3,8 @@ import { z } from "zod";
 const schema = z.object({
   // Server-only
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  BETTER_AUTH_SECRET: z.string().min(32),
+  DATABASE_URL: z.string().url(),
 
   // Public (available on client + server)
   NEXT_PUBLIC_BETTER_AUTH_URL: z.string().url(),
