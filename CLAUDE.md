@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Campus Clash. Stack: Next.js 16, React 19, Tailwind 4, Supabase (Postgres, `@supabase/server`, `@supabase/ssr`), Prisma 7, better-auth, zod 4, oxlint, pnpm, Docker/Dokploy.
+Campus Clash. Stack: Next.js 16, React 19, Tailwind 4, Supabase (Postgres, `@supabase/server`, `@supabase/ssr`), Prisma 7, better-auth, zod 4, oxlint, pnpm.
 
 ## Working rules
 
@@ -14,7 +14,7 @@ Campus Clash. Stack: Next.js 16, React 19, Tailwind 4, Supabase (Postgres, `@sup
 ## Building
 
 - pnpm only. Path alias `@/*` is `src/*`.
-- Read env only through `src/lib/secrets.ts` (zod-validated), never `process.env`. New vars go in the schema and `.env.example`. `NEXT_PUBLIC_*` also needs a Dockerfile `ARG`/`ENV`.
+- Read env only through `src/lib/secrets.ts` (zod-validated), never `process.env`. New vars go in the schema and `.env.example`.
 - Prisma client comes from `src/lib/prisma.ts` only. Generated client is in `src/generated/prisma` (gitignored).
 - Schema change: edit `schema.prisma`, run `pnpm db:migrate --name <name>`, commit schema and migration together.
 - Queries take their scope (user/org id) as an argument and filter by it. Select only needed fields. No query in a loop, use `Promise.all` for independent ones. Lists use `_count`, not nested relation lists.
@@ -71,11 +71,10 @@ Check with `command -v <tool>` before relying on one. If it is missing, install 
 
 | Tool | Why | Install |
 | --- | --- | --- |
-| `node` 22+ (24 in Docker) | runtime | `nvm install 24` |
+| `node` 22+ | runtime | `nvm install 24` |
 | `pnpm` | package manager (never npm or yarn) | `corepack enable` |
 | `supabase` (Supabase CLI) | local stack, migrations, project linking | `pnpm add -g supabase` or https://supabase.com/docs/guides/cli, then `supabase login` |
 | `gh` | GitHub repo, PRs, status checks | https://cli.github.com, then `gh auth login` |
-| `docker` | build and run the Dokploy image locally | https://docs.docker.com/engine/install |
 | `psql` | inspect a database directly | `sudo apt install postgresql-client` |
 
 - Use the `supabase` CLI for Supabase work: `supabase start` (local stack), `supabase link --project-ref <ref>`, `supabase status`. Develop and run migrations against the local stack or a dev project, never production. Never paste a key or connection string into a commit, a chat or a tracked file. The secret key (`SUPABASE_SECRET_KEY`) is server-only and never reaches the browser.

@@ -1,21 +1,80 @@
 # Campus Clash
 
-Next.js 16 · React 19 · Tailwind 4 · Supabase · Prisma 7 · better-auth · zod env validation.
+Next.js 16 · React 19 · Tailwind 4 · Supabase · Prisma 7 · better-auth · zod env validation · oxlint.
 
 ## Setup
 
+### 1. Prerequisites
+
+| Tool | Install |
+| --- | --- |
+| Node 22+ | `nvm install 24` |
+| pnpm | `corepack enable` |
+| Supabase CLI | `pnpm add -g supabase`, then `supabase login` |
+| GitHub CLI | https://cli.github.com, then `gh auth login` |
+| `psql` (optional) | `sudo apt install postgresql-client` |
+
+### 2. Install and configure
+
 ```bash
-cp .env.example .env   # fill in values
 pnpm install
-pnpm db:generate       # generates the Prisma client into src/generated/prisma
-pnpm db:migrate        # create/apply migrations locally
-pnpm dev
+cp .env.example .env     # fill in the values below
+pnpm db:generate         # generates the Prisma client into src/generated/prisma
+pnpm db:migrate          # apply migrations to your dev database
+pnpm dev                 # http://localhost:3000
 ```
 
-Scripts: `pnpm lint`, `pnpm typecheck`, `pnpm build`.
+### 3. Environment variables
 
-## Deploy (Dokploy / Docker)
+All variables are validated at startup by `src/lib/secrets.ts`. The app refuses to start if one is missing or malformed.
 
-The Dockerfile builds a standalone image (Node 24). `docker-entrypoint.sh` runs
-`prisma migrate deploy` on start, so `DATABASE_URL` must be set at runtime.
-`NEXT_PUBLIC_*` values are passed as build args.
+| Variable | Where it comes from |
+| --- | --- |
+| `DATABASE_URL` | Supabase project, Settings, Database, connection string |
+| `SUPABASE_SECRET_KEY` | Supabase project, Settings, API keys. Server only, never in the browser |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
+| `BETTER_AUTH_SECRET` | Any random string of 32+ characters |
+| `NEXT_PUBLIC_BETTER_AUTH_URL` | The app's public URL (`http://localhost:3000` locally) |
+| `NEXT_PUBLIC_API_URL` | API base URL |
+| `NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL` | Lemon Squeezy checkout link |
+
+`NEXT_PUBLIC_*` values are baked into the JS bundle at build time. Never commit a real `.env*` file.
+
+### 4. Supabase
+
+```bash
+supabase login
+supabase link --project-ref <ref>   # link to your project
+supabase start                      # optional: full local stack
+```
+
+Use a local stack or a separate dev project for development. Run migrations against production only on purpose.
+
+## Scripts
+
+| Command | Does |
+| --- | --- |
+| `pnpm dev` / `build` / `start` | Run, build (runs `prisma generate` first), serve |
+| `pnpm lint` | oxlint |
+| `pnpm typecheck` | `tsc --noEmit` (run `pnpm db:generate` first on a fresh checkout) |
+| `pnpm db:migrate` | `prisma migrate dev` |
+| `pnpm db:generate` | `prisma generate` |
+
+Before opening a PR: `pnpm lint`, `pnpm typecheck`, `pnpm build`.
+
+## Notes for agents
+
+This applies to every AI coding agent working in this repo (Claude Code, Codex, Cursor and others).
+
+- **Read `CLAUDE.md` first.** It is the source of truth for build rules: env, database, auth, validation, UI, testing, git and tooling. Treat it as the instructions for this repo whichever agent you are.
+- **Skills** live in `.claude/skills/`. `supabase-server` is installed in `.agents/skills/` (symlinked into `.claude/skills/`). Use a skill when one covers the task, and read its `SKILL.md` before applying it.
+- **Default stance:** the smallest complete change. Reuse what exists, add no unrequested abstraction, and end your report with what you skipped or did not verify.
+- **Next.js 16 has breaking changes.** Read `node_modules/next/dist/docs/` before writing Next.js code. Fetch current docs for any other library instead of relying on memory.
+- **Ask first** before adding a dependency, service, env var, route or schema change.
+- **Environment:** read env only through `src/lib/secrets.ts`, never `process.env`. Never create, edit or commit a real `.env*` file, and never paste keys or connection strings into code, commits or chat.
+- **Database:** use the Prisma client from `src/lib/prisma.ts`, scope every query by the caller's id, and ship a migration with every schema change. Develop against a local or dev Supabase, never production.
+- **Supabase:** `SUPABASE_SECRET_KEY` is server-only. Use `@supabase/server` with `@supabase/ssr` for cookie-based sessions in Next.js.
+- **Check tools** with `command -v <tool>` before relying on them, and install a missing one rather than working around it.
+- **Done means run.** Run `pnpm lint`, `pnpm typecheck` and `pnpm build`, and say "unverified" for anything you did not run.
+- **Git:** Conventional Commits (`type(scope): summary`, 72 characters max), no em or en dashes in comments, docs or commit messages. Commit and push only when asked. Never force push.
