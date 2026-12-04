@@ -1,6 +1,6 @@
 # Campus Clash
 
-Next.js 16 · React 19 · Tailwind 4 · Supabase · Prisma 7 · better-auth · zod env validation · oxlint.
+Next.js 16 · React 19 · Tailwind 4 · Supabase · Prisma 7 · zod env validation · oxlint.
 
 ## Setup
 
@@ -34,8 +34,6 @@ All variables are validated at startup by `src/lib/secrets.ts`. The app refuses 
 | `SUPABASE_SECRET_KEY` | Supabase project, Settings, API keys. Server only, never in the browser |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
-| `BETTER_AUTH_SECRET` | Any random string of 32+ characters |
-| `NEXT_PUBLIC_BETTER_AUTH_URL` | The app's public URL (`http://localhost:3000` locally) |
 | `NEXT_PUBLIC_API_URL` | Optional. API base URL |
 | `NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL` | Optional. Lemon Squeezy checkout link |
 
@@ -67,7 +65,7 @@ Before opening a PR: `pnpm lint`, `pnpm typecheck`, `pnpm build`.
 ## What is already set up
 
 - **UI:** shadcn/ui components in `src/components/ui/` (button, card, input, dialog, sheet, table, tabs, select, toast and more), dark mode, Lucide icons. Add more with `pnpm dlx shadcn@latest add <name>`.
-- **Auth:** better-auth email and password at `/api/auth/*`, a `/sign-in` page with sign up, a protected `/dashboard`, and `requireUser()` in `src/lib/session.ts`.
+- **Auth:** none yet. Supabase Auth (`@supabase/server` + `@supabase/ssr`) is the quickest option if you need it.
 - **Data:** Prisma 7 on Supabase Postgres. Edit `prisma/schema.prisma`, run `pnpm db:migrate`.
 - **Env:** `src/lib/secrets.ts` validates everything. `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL` are optional.
 

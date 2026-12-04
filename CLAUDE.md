@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Campus Clash. Stack: Next.js 16, React 19, Tailwind 4, Supabase (Postgres, `@supabase/server`, `@supabase/ssr`), Prisma 7, better-auth, zod 4, oxlint, pnpm.
+Campus Clash. Stack: Next.js 16, React 19, Tailwind 4, Supabase (Postgres, `@supabase/server`, `@supabase/ssr`), Prisma 7, zod 4, oxlint, pnpm.
 
 ## Working rules
 
@@ -21,11 +21,11 @@ Campus Clash. Stack: Next.js 16, React 19, Tailwind 4, Supabase (Postgres, `@sup
 - Writes touching more than one row use one `$transaction`, safe to run twice. Email, SMS and other outside calls go after commit, never inside.
 - Validate external input with zod once, at the edge (actions, route handlers, webhooks). Trust typed values inside.
 - Server actions and their zod schemas sit beside the route (`actions.ts`, `schemas.ts`). Route handlers are for webhooks and integrations.
-- Auth: check permissions on the server, never role names. Scope owned-resource queries by the session user id, never trust ids or roles from the client. Check the session once per request through one shared helper.
+- Auth: there is none yet. If it is needed, use Supabase Auth through `@supabase/server` and `@supabase/ssr`. Decide access on the server, never trust ids or roles from the client, and scope queries by the session user id.
 - Keep business rules in plain functions that import neither Next nor Prisma.
 - Escape `%` and `_` in user text used in `contains` searches.
 - UI: shadcn/ui (base-nova style, Tailwind 4) is set up. Reuse components in `src/components/ui/` before writing one. Add more with `pnpm dlx shadcn@latest add <name>`, then check the diff: the CLI has generated a bogus `import { cn } from "cn"` (and installed the `cn` npm package). `cn` lives in `@/lib/utils` (clsx + tailwind-merge), so fix the import and remove that package. Shared non-ui pieces go in `src/components/`. Use `sonner` (`toast`) for feedback and `lucide-react` for icons.
-- Protected pages call `requireUser()` from `src/lib/session.ts` (the proxy only checks the cookie). Auth routes are served at `/api/auth/*`. Animate `transform`/`opacity` only, never `transition-all`. Changes of tab, view or filter update the control immediately and show a skeleton (`loading.tsx` for first visit). No `100vh`, touch targets at least 44px.
+- UI motion: Animate `transform`/`opacity` only, never `transition-all`. Changes of tab, view or filter update the control immediately and show a skeleton (`loading.tsx` for first visit). No `100vh`, touch targets at least 44px.
 - Leave unfinished work as `// TODO(feature): what is left`.
 
 ## Testing
@@ -80,7 +80,7 @@ Check with `command -v <tool>` before relying on one. If it is missing, install 
 
 - Use the `supabase` CLI for Supabase work: `supabase start` (local stack), `supabase link --project-ref <ref>`, `supabase status`. Develop and run migrations against the local stack or a dev project, never production. Never paste a key or connection string into a commit, a chat or a tracked file. The secret key (`SUPABASE_SECRET_KEY`) is server-only and never reaches the browser.
 - Linting is `oxlint` from `devDependencies` (`pnpm lint`), no global install needed.
-- `DATABASE_URL` is Supabase's Postgres connection string, used by Prisma. Auth and data access through Supabase use `@supabase/server` (with `@supabase/ssr` for cookies in Next.js). Use the Supabase skill in `.claude/skills/supabase-server`.
+- `DATABASE_URL` is Supabase's Postgres connection string, used by Prisma. Auth and data access use `@supabase/server` (with `@supabase/ssr` for cookies in Next.js). Use the Supabase skill in `.claude/skills/supabase-server`.
 
 ## Prompts worth keeping
 
