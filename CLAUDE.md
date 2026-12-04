@@ -24,7 +24,8 @@ Campus Clash. Stack: Next.js 16, React 19, Tailwind 4, Supabase (Postgres, `@sup
 - Auth: check permissions on the server, never role names. Scope owned-resource queries by the session user id, never trust ids or roles from the client. Check the session once per request through one shared helper.
 - Keep business rules in plain functions that import neither Next nor Prisma.
 - Escape `%` and `_` in user text used in `contains` searches.
-- UI: reuse an existing component before writing one, and put new shared pieces in `src/components/ui/`. Animate `transform`/`opacity` only, never `transition-all`. Changes of tab, view or filter update the control immediately and show a skeleton (`loading.tsx` for first visit). No `100vh`, touch targets at least 44px.
+- UI: shadcn/ui (base-nova style, Tailwind 4) is set up. Reuse components in `src/components/ui/` before writing one. Add more with `pnpm dlx shadcn@latest add <name>`, then check the diff: the CLI has generated a bogus `import { cn } from "cn"` (and installed the `cn` npm package). `cn` lives in `@/lib/utils` (clsx + tailwind-merge), so fix the import and remove that package. Shared non-ui pieces go in `src/components/`. Use `sonner` (`toast`) for feedback and `lucide-react` for icons.
+- Protected pages call `requireUser()` from `src/lib/session.ts` (the proxy only checks the cookie). Auth routes are served at `/api/auth/*`. Animate `transform`/`opacity` only, never `transition-all`. Changes of tab, view or filter update the control immediately and show a skeleton (`loading.tsx` for first visit). No `100vh`, touch targets at least 44px.
 - Leave unfinished work as `// TODO(feature): what is left`.
 
 ## Testing

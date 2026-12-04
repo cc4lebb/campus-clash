@@ -36,8 +36,8 @@ All variables are validated at startup by `src/lib/secrets.ts`. The app refuses 
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
 | `BETTER_AUTH_SECRET` | Any random string of 32+ characters |
 | `NEXT_PUBLIC_BETTER_AUTH_URL` | The app's public URL (`http://localhost:3000` locally) |
-| `NEXT_PUBLIC_API_URL` | API base URL |
-| `NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL` | Lemon Squeezy checkout link |
+| `NEXT_PUBLIC_API_URL` | Optional. API base URL |
+| `NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL` | Optional. Lemon Squeezy checkout link |
 
 `NEXT_PUBLIC_*` values are baked into the JS bundle at build time. Never commit a real `.env*` file.
 
@@ -56,12 +56,20 @@ Use a local stack or a separate dev project for development. Run migrations agai
 | Command | Does |
 | --- | --- |
 | `pnpm dev` / `build` / `start` | Run, build (runs `prisma generate` first), serve |
+| `pnpm check` | lint, typecheck and build in one go. Run before every push |
 | `pnpm lint` | oxlint |
 | `pnpm typecheck` | `tsc --noEmit` (run `pnpm db:generate` first on a fresh checkout) |
 | `pnpm db:migrate` | `prisma migrate dev` |
 | `pnpm db:generate` | `prisma generate` |
 
 Before opening a PR: `pnpm lint`, `pnpm typecheck`, `pnpm build`.
+
+## What is already set up
+
+- **UI:** shadcn/ui components in `src/components/ui/` (button, card, input, dialog, sheet, table, tabs, select, toast and more), dark mode, Lucide icons. Add more with `pnpm dlx shadcn@latest add <name>`.
+- **Auth:** better-auth email and password at `/api/auth/*`, a `/sign-in` page with sign up, a protected `/dashboard`, and `requireUser()` in `src/lib/session.ts`.
+- **Data:** Prisma 7 on Supabase Postgres. Edit `prisma/schema.prisma`, run `pnpm db:migrate`.
+- **Env:** `src/lib/secrets.ts` validates everything. `NEXT_PUBLIC_API_URL` and `NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL` are optional.
 
 ## Notes for agents
 

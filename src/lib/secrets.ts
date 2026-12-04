@@ -11,8 +11,8 @@ const schema = z.object({
   NEXT_PUBLIC_BETTER_AUTH_URL: z.string().url(),
   NEXT_PUBLIC_SUPABASE_URL: z.string().url(),
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: z.string().min(1),
-  NEXT_PUBLIC_API_URL: z.string().url(),
-  NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL: z.string().url(),
+  NEXT_PUBLIC_API_URL: z.string().url().optional(),
+  NEXT_PUBLIC_LEMONSQUEEZY_CHECKOUT_URL: z.string().url().optional(),
 });
 
 const parsed = schema.safeParse(process.env);
