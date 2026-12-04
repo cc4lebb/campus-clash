@@ -38,3 +38,62 @@ Stack: Next.js 16, React 19, Tailwind 4, Prisma 7 (Postgres), better-auth, zod 4
 - Conventional Commits, `type(scope): summary`, 72 characters max.
 - Commit and push only when asked. Never force push. Never commit `.env*` or secrets.
 - No em or en dashes in comments, docs or commit messages.
+
+## Skills
+
+Skills live in `.claude/skills/`. Use them, do not improvise what one already covers.
+
+**Default stance: ponytail (full).** Treat every coding task as ponytail: the smallest complete change, reuse what exists, no unrequested abstraction, end the reply with what you skipped or did not check. Mark a deliberate shortcut as `// shortcut: <limit>, <when to upgrade>`. Switch with `/ponytail lite|full|ultra`.
+
+| Situation | Use |
+| --- | --- |
+| Review a change | `ponytail-review` |
+| Audit the whole repo, find what to delete | `ponytail-audit` |
+| List deferred shortcuts | `ponytail-debt` |
+| Non-trivial task, long or unattended work, "work like poteto" | `poteto-mode` (user-invoked). Restate the goal and smallest change first, name the principles that shaped decisions, and read each `principle-*` skill before citing it |
+| Unsure which skill fits | `poteto-help` |
+| Adding a server action or route | `add-server-action` |
+| Adding a query or changing the schema | `add-db-query` |
+| Writing or fixing tests | `tdd`, `principle-test-behavior-not-implementation` |
+| Types and signatures | `typescript-best-practices`, `principle-type-system-discipline` |
+| React/Next performance | `vercel-react-best-practices` |
+| Naming, function size, structure | `clean-code`, `architect` |
+| Writing prose, docs, PR text | `unslop`, `technical-writing` |
+| Stripping needless comments before review | `no-comments` |
+
+Behaviour rules that always apply: `karpathy-guidelines`. Verify against the real artifact before saying done (`principle-prove-it-works`). On reversible work, proceed and show the result rather than asking (`principle-never-block-on-the-human`). Pause before irreversible actions: force-push, deploys, data deletion.
+
+`poteto-mode` also mentions `cursor-team-kit` tools (`/deslop`, `control-ui`, `control-cli`) that are not installed here. Skip those steps.
+
+## Tooling this repo expects
+
+Check with `command -v <tool>` before relying on one. If it is missing, install it (or tell the user how) instead of working around it.
+
+| Tool | Why | Install |
+| --- | --- | --- |
+| `node` 22+ (24 in Docker) | runtime | `nvm install 24` |
+| `pnpm` | package manager (never npm or yarn) | `corepack enable` |
+| `neonctl` (Neon CLI) | database branches, connection strings | `pnpm add -g neonctl`, then `neonctl auth` |
+| `gh` | GitHub repo, PRs, status checks | https://cli.github.com, then `gh auth login` |
+| `docker` | build and run the Dokploy image locally | https://docs.docker.com/engine/install |
+| `psql` | inspect a database directly | `sudo apt install postgresql-client` |
+
+- Use `neonctl` for Neon work: `neonctl branches list`, `neonctl branches create --name <name>`, `neonctl connection-string <branch>`. Develop and run migrations on a dev branch, never on production. Never paste a connection string into a commit, a chat or a tracked file.
+- Linting is `oxlint` from `devDependencies` (`pnpm lint`), no global install needed.
+- `DATABASE_URL` is the only database setting. Point it at a Neon branch for dev and at the production branch only in the deployed environment.
+
+## Prompts worth keeping
+
+Use these as written when the situation matches.
+
+- Challenge a plan: "Act as a critical thinking partner. Challenge my assumptions, identify blind spots, and suggest alternative viewpoints."
+- Before building: review the code, plan, build, then recheck the new build.
+- When unsure of a fact: "You're hallucinating. Look it up." Check the docs or the code instead of answering from memory.
+- Unattended work: "Run this to completion and think of something I didn't to make it better and surprise me."
+- Do not stop to ask whether to keep going. "No I'm not going to sleep. Keep working." means continue.
+- "Yes, please continue" means carry on with the plan, no recap.
+- Before ending a long session: "Summarize this conversation in a .md file so I can continue in a fresh one."
+- Review as an adversary: poke holes in the idea or diff before calling it good.
+- Slow down on a new project: ask clarifying questions one at a time and get approval before building.
+- When a rule in this file was broken, re-read it and say which rule was missed.
+- No em dashes anywhere.
