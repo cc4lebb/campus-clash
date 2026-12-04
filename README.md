@@ -1,6 +1,6 @@
-# Next.js Dokploy Starter
+# Campus Clash
 
-Next.js 16 · React 19 · Tailwind 4 · Prisma 7 (Postgres) · better-auth · zod env validation.
+Next.js 16 · React 19 · Tailwind 4 · Supabase · Prisma 7 · better-auth · zod env validation.
 
 ## Setup
 

@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Stack: Next.js 16, React 19, Tailwind 4, Prisma 7 (Postgres), better-auth, zod 4, oxlint, pnpm, Docker/Dokploy.
+Campus Clash. Stack: Next.js 16, React 19, Tailwind 4, Supabase (Postgres, `@supabase/server`, `@supabase/ssr`), Prisma 7, better-auth, zod 4, oxlint, pnpm, Docker/Dokploy.
 
 ## Working rules
 
@@ -73,14 +73,14 @@ Check with `command -v <tool>` before relying on one. If it is missing, install 
 | --- | --- | --- |
 | `node` 22+ (24 in Docker) | runtime | `nvm install 24` |
 | `pnpm` | package manager (never npm or yarn) | `corepack enable` |
-| `neonctl` (Neon CLI) | database branches, connection strings | `pnpm add -g neonctl`, then `neonctl auth` |
+| `supabase` (Supabase CLI) | local stack, migrations, project linking | `pnpm add -g supabase` or https://supabase.com/docs/guides/cli, then `supabase login` |
 | `gh` | GitHub repo, PRs, status checks | https://cli.github.com, then `gh auth login` |
 | `docker` | build and run the Dokploy image locally | https://docs.docker.com/engine/install |
 | `psql` | inspect a database directly | `sudo apt install postgresql-client` |
 
-- Use `neonctl` for Neon work: `neonctl branches list`, `neonctl branches create --name <name>`, `neonctl connection-string <branch>`. Develop and run migrations on a dev branch, never on production. Never paste a connection string into a commit, a chat or a tracked file.
+- Use the `supabase` CLI for Supabase work: `supabase start` (local stack), `supabase link --project-ref <ref>`, `supabase status`. Develop and run migrations against the local stack or a dev project, never production. Never paste a key or connection string into a commit, a chat or a tracked file. The secret key (`SUPABASE_SECRET_KEY`) is server-only and never reaches the browser.
 - Linting is `oxlint` from `devDependencies` (`pnpm lint`), no global install needed.
-- `DATABASE_URL` is the only database setting. Point it at a Neon branch for dev and at the production branch only in the deployed environment.
+- `DATABASE_URL` is Supabase's Postgres connection string, used by Prisma. Auth and data access through Supabase use `@supabase/server` (with `@supabase/ssr` for cookies in Next.js). Use the Supabase skill in `.claude/skills/supabase-server`.
 
 ## Prompts worth keeping
 
